@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X - It's what's happening!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background-color: #000;
+            color: #e7e9ea;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 275px;
+            border-right: 1px solid #2f3336;
+            display: flex;
+            flex-direction: column;
+            padding: 8px 16px;
+            overflow-y: auto;
+        }
+
+        .sidebar-logo {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 8px 0 20px 0;
+            cursor: pointer;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            margin: 4px 0;
+            cursor: pointer;
+            border-radius: 9999px;
+            transition: background-color 0.2s;
+            font-size: 20px;
+        }
+
+        .nav-item:hover {
+            background-color: #181b1f;
+        }
+
+        .nav-item.active {
+            color: #1d9bf0;
+        }
+
+        .nav-icon {
+            margin-right: 16px;
+            font-size: 20px;
+        }
+
+        .nav-label {
+            font-size: 20px;
+            font-weight: 500;
+        }
+
+        .post-button {
+            width: 100%;
+            padding: 12px 24px;
+            background-color: #1d9bf0;
+            color: white;
+            border: none;
+            border-radius: 9999px;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: background-color 0.2s;
+        }
+
+        .post-button:hover {
+            background-color: #1a8cd8;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 12px 0;
+        }
+
+        /* MAIN FEED */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #2f3336;
+            max-width: 600px;
+        }
+
+        .feed-header {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid #2f3336;
+            position: sticky;
+            top: 0;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(12px);
+        }
+
+        .feed-header-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .tab {
+            padding: 12px 16px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            color: #71767b;
+            transition: color 0.2s;
+        }
+
+        .tab.active {
+            color: #1d9bf0;
+            border-bottom-color: #1d9bf0;
+        }
+
+        .tab:hover {
+            color: #e7e9ea;
+        }
+
+        .feed-actions {
+            display: flex;
+            gap: 12px;
+            margin-left: auto;
+        }
+
+        .icon-button {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: none;
+            color: #71767b;
+            cursor: pointer;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s, color 0.2s;
+            font-size: 18px;
+        }
+
+        .icon-button:hover {
+            background-color: rgba(29, 155, 240, 0.1);
+            color: #1d9bf0;
+        }
+
+        .feed {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        /* POSTS */
+        .post {
+            border-bottom: 1px solid #2f3336;
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .post:hover {
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .post-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: #2f3336;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .post-avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .post-info {
+            flex: 1;
+        }
+
+        .post-author {
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .post-author:hover {
+            text-decoration: underline;
+        }
+
+        .post-handle {
+            color: #71767b;
+            margin: 0 4px;
+        }
+
+        .post-time {
+            color: #71767b;
+        }
+
+        .post-content {
+            margin-left: 56px;
+            margin-bottom: 12px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .post-media {
+            margin-left: 56px;
+            margin-bottom: 12px;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .post-media img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .post-media-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2px;
+        }
+
+        .post-media-grid img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .post-actions {
+            display: flex;
+            justify-content: space-around;
+            margin-left: 56px;
+            padding: 8px 0;
+            color: #71767b;
+            max-width: 425px;
+        }
+
+        .post-action {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .post-action:hover {
+            color: #1d9bf0;
+        }
+
+        /* SIDEBAR RIGHT */
+        .sidebar-right {
+            width: 350px;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .search-box {
+            background-color: #202327;
+            border: 1px solid transparent;
+            border-radius: 9999px;
+            padding: 10px 16px;
+            color: #e7e9ea;
+            font-size: 15px;
+            transition: background-color 0.2s;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #1d9bf0;
+            background-color: #000;
+        }
+
+        .search-box::placeholder {
+            color: #71767b;
+        }
+
+        .trends-section {
+            background-color: #16181c;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .trends-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid #2f3336;
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .trend {
+            padding: 12px 16px;
+            border-bottom: 1px solid #2f3336;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .trend:last-child {
+            border-bottom: none;
+        }
+
+        .trend:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .trend-category {
+            color: #71767b;
+            font-size: 13px;
+        }
+
+        .trend-title {
+            font-weight: 700;
+            font-size: 15px;
+            margin: 4px 0;
+        }
+
+        .trend-posts {
+            color: #71767b;
+            font-size: 13px;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #2f3336;
+            border-radius: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3d3f42;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1200px) {
+            .sidebar-right {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 64px;
+                align-items: center;
+            }
+
+            .nav-label {
+                display: none;
+            }
+
+            .nav-item {
+                padding: 12px;
+                margin: 8px 0;
+            }
+
+            .main-content {
+                max-width: 100%;
+            }
+
+            .post-button {
+                width: 40px;
+                height: 40px;
+                padding: 0;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 20px;
+                margin-top: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- LEFT SIDEBAR -->
+        <div class="sidebar">
+            <div class="sidebar-logo">𝕏</div>
+            
+            <nav>
+                <div class="nav-item active">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-label">Home</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">🔍</span>
+                    <span class="nav-label">Explore</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">🔔</span>
+                    <span class="nav-label">Notifications</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">💬</span>
+                    <span class="nav-label">Messages</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">🔖</span>
+                    <span class="nav-label">Bookmarks</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-label">Communities</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">✓</span>
+                    <span class="nav-label">Premium</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">👤</span>
+                    <span class="nav-label">Profile</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">⋯</span>
+                    <span class="nav-label">More</span>
+                </div>
+            </nav>
+
+            <button class="post-button">Post</button>
+
+            <div class="sidebar-footer">
+                <div class="post-avatar" style="width: 40px; height: 40px; cursor: pointer;">
+                    <span style="font-size: 18px;">👤</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN FEED -->
+        <div class="main-content">
+            <!-- FEED HEADER -->
+            <div class="feed-header">
+                <div class="feed-header-title">Home</div>
+                <div class="tabs">
+                    <div class="tab active">For you</div>
+                    <div class="tab">Following</div>
+                </div>
+                <div class="feed-actions">
+                    <button class="icon-button">✨</button>
+                    <button class="icon-button">🔍</button>
+                </div>
+            </div>
+
+            <!-- FEED -->
+            <div class="feed">
+                <!-- POST 1 -->
+                <div class="post">
+                    <div class="post-header">
+                        <div class="post-avatar">😊</div>
+                        <div class="post-info">
+                            <div>
+                                <span class="post-author">omi</span>
+                                <span>✓</span>
+                                <span class="post-handle">@cram_box</span>
+                                <span class="post-time">· 12h</span>
+                            </div>
+                        </div>
+                        <button class="icon-button" style="font-size: 16px;">⋯</button>
+                    </div>
+                    <div class="post-content">
+                        <div style="color: #71767b; font-size: 13px; margin-bottom: 8px;">Translated from Japanese <span style="color: #1d9bf0; cursor: pointer;">Show original</span></div>
+                        It was harsher than I imagined, but it turned into a fond memory—the snowy night in Kanazawa.
+                    </div>
+                    <div class="post-media">
+                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); height: 300px; display: flex; align-items: center; justify-content: center;">
+                            <span style="font-size: 60px;">🎥</span>
+                        </div>
+                    </div>
+                    <div class="post-actions">
+                        <div class="post-action">💬 122</div>
+                        <div class="post-action">🔄 3.5K</div>
+                        <div class="post-action">❤️ 31K</div>
+                        <div class="post-action">📊 874K</div>
+                        <div class="post-action">⬆️</div>
+                    </div>
+                </div>
+
+                <!-- POST 2 -->
+                <div class="post">
+                    <div class="post-header">
+                        <div class="post-avatar">👨</div>
+                        <div class="post-info">
+                            <div>
+                                <span class="post-author">omi</span>
+                                <span>✓</span>
+                                <span class="post-handle">@cram_box</span>
+                                <span class="post-time">· Jan 2</span>
+                            </div>
+                        </div>
+                        <button class="icon-button" style="font-size: 16px;">⋯</button>
+                    </div>
+                    <div class="post-content">Calm snowy night in Japan.</div>
+                    <div class="post-media">
+                        <div class="post-media-grid">
+                            <div style="background: #1a472a; display: flex; align-items: center; justify-content: center;">🏔️</div>
+                            <div style="background: #2d1b3d; display: flex; align-items: center; justify-content: center;">❄️</div>
+                            <div style="background: #3d2625; display: flex; align-items: center; justify-content: center;">🌃</div>
+                            <div style="background: #1a3a2a; display: flex; align-items: center; justify-content: center;">🎆</div>
+                        </div>
+                    </div>
+                    <div class="post-actions">
+                        <div class="post-action">💬 122</div>
+                        <div class="post-action">🔄 3.5K</div>
+                        <div class="post-action">❤️ 32K</div>
+                        <div class="post-action">📊 861K</div>
+                        <div class="post-action">⬆️</div>
+                    </div>
+                </div>
+
+                <!-- POST 3 -->
+                <div class="post">
+                    <div class="post-header">
+                        <div class="post-avatar">🧑</div>
+                        <div class="post-info">
+                            <div>
+                                <span class="post-author">Dan Shipper</span>
+                                <span>✓</span>
+                                <span class="post-handle">@danshipper</span>
+                                <span class="post-time">· 1h</span>
+                            </div>
+                        </div>
+                        <button class="icon-button" style="font-size: 16px;">⋯</button>
+                    </div>
+                    <div class="post-content">you love to see it</div>
+                    <div class="post-actions">
+                        <div class="post-action">💬 8</div>
+                        <div class="post-action">🔄 42</div>
+                        <div class="post-action">❤️ 1</div>
+                        <div class="post-action">📊 45</div>
+                        <div class="post-action">⬆️</div>
+                    </div>
+                </div>
+
+                <!-- POST 4 -->
+                <div class="post">
+                    <div class="post-header">
+                        <div class="post-avatar">👨‍💼</div>
+                        <div class="post-info">
+                            <div>
+                                <span class="post-author">DHH</span>
+                                <span>✓</span>
+                                <span class="post-handle">@dhh</span>
+                                <span class="post-time">· 5h</span>
+                            </div>
+                        </div>
+                        <button class="icon-button" style="font-size: 16px;">⋯</button>
+                    </div>
+                    <div class="post-content">You can't let the slop and cringe deny you the wonder of AI. This is the most exciting thing we've made computers do since we connected them to the internet. If you spent 2025 being pessimistic or skeptical on AI, why not give the start of 2026 a try with optimism and curiosity?</div>
+                    <div class="post-actions">
+                        <div class="post-action">💬 234</div>
+                        <div class="post-action">🔄 567</div>
+                        <div class="post-action">❤️ 21</div>
+                        <div class="post-action">📊 4.1K</div>
+                        <div class="post-action">⬆️</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR -->
+        <div class="sidebar-right">
+            <input type="text" class="search-box" placeholder="Search X">
+
+            <div class="trends-section">
+                <div class="trends-header">What's happening!!</div>
+                
+                <div class="trend">
+                    <div class="trend-category">Politics · Trending</div>
+                    <div class="trend-title">Mayor</div>
+                    <div class="trend-posts">531K posts</div>
+                </div>
+
+                <div class="trend">
+                    <div class="trend-category">Sports · Trending</div>
+                    <div class="trend-title">Isaiah Evans</div>
+                    <div class="trend-posts">45K posts</div>
+                </div>
+
+                <div class="trend">
+                    <div class="trend-category">Trending</div>
+                    <div class="trend-title">gm paul</div>
+                    <div class="trend-posts">67K posts</div>
+                </div>
+
+                <div class="trend">
+                    <div class="trend-category">Politics · Trending</div>
+                    <div class="trend-title">Venezuela</div>
+                    <div class="trend-posts">6.51M posts</div>
+                </div>
+
+                <div class="trend">
+                    <div class="trend-category">Sports · Trending</div>
+                    <div class="trend-title">Patrick Mahomes</div>
+                    <div class="trend-posts">234K posts</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation items click handler
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Post hover effect
+        document.querySelectorAll('.post').forEach(post => {
+            post.addEventListener('mouseenter', function() {
+                this.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+            });
+            post.addEventListener('mouseleave', function() {
+                this.style.backgroundColor = 'transparent';
+            });
+        });
+
+        // Like button functionality
+        document.querySelectorAll('.post-action').forEach((action, index) => {
+            if (action.textContent.includes('❤️')) {
+                action.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    if (this.textContent.includes('❤️')) {
+                        this.textContent = this.textContent.replace('❤️', '🤍');
+                    } else {
+                        this.textContent = this.textContent.replace('🤍', '❤️');
+                    }
+                });
+            }
+        });
+
+        // Post button
+        document.querySelector('.post-button').addEventListener('click', function() {
+            alert('Post composition window would open here!');
+        });
+
+        // Search box
+        document.querySelector('.search-box').addEventListener('focus', function() {
+            this.style.backgroundColor = '#000';
+            this.style.borderColor = '#1d9bf0';
+        });
+
+        document.querySelector('.search-box').addEventListener('blur', function() {
+            this.style.backgroundColor = '#202327';
+            this.style.borderColor = 'transparent';
+        });
+    </script>
+</body>
+</html>
